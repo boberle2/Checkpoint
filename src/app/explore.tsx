@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FlatList,
   StyleSheet,
@@ -8,40 +8,54 @@ import {
   View,
 } from 'react-native';
 
-const games = [
-  {
-    id: '1',
-    title: 'Pikmin 2',
-    platform: 'Nintendo GameCube',
-    year: 2004,
-    genre: 'Strategy',
-  },
-  {
-    id: '2',
-    title: 'Pokemon Emerald',
-    platform: 'Game Boy Advance',
-    year: 2004,
-    genre: 'RPG',
-  },
-  {
-    id: '3',
-    title: 'Stardew Valley',
-    platform: 'PC',
-    year: 2016,
-    genre: 'Simulation',
-  },
-  {
-    id: '4',
-    title: 'The Legend of Zelda: Breath of the Wild',
-    platform: 'Nintendo Switch',
-    year: 2017,
-    genre: 'Adventure',
-  },
-];
+const API_URL = "http://192.168.0.41:3000";
+
+// Describes the structure of a game returned by the API
+type Game = {
+  game_id: number;
+  title: string;
+  release_year: number;
+  online_rating: number | null;
+  genre: {
+    genre_id: number;
+    genre_name: string;
+  };
+  platform: {
+    platform_id: number;
+    platform_name: string;
+  };
+};
 
 export default function DiscoverScreen() {
   const [searchText, setSearchText] = useState('');
+  const [games, setGames] = useState<Game[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
+  // Retrieve games from the backend
+  useEffect(() => {
+    async function fetchGames() {
+      try {
+        const response = await fetch(`${API_URL}/games`);
+
+        if (!response.ok) {
+          throw new Error('Failed to retrieve games.');
+        }
+
+        const data: Game[] = await response.json();
+        setGames(data);
+      } catch (err) {
+        setError('Could not load games. Please try again.');
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchGames();
+  }, []);
+
+  // Filter games based on the search input
   const filteredGames = games.filter((game) =>
     game.title.toLowerCase().includes(searchText.toLowerCase())
   );
@@ -61,23 +75,29 @@ export default function DiscoverScreen() {
         onChangeText={setSearchText}
       />
 
-      <FlatList
-        data={filteredGames}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.gameRow}>
-            <Text style={styles.gameTitle}>{item.title}</Text>
-            <Text style={styles.gameDetails}>
-              {item.platform} · {item.year} · {item.genre}
+      {loading ? (
+        <Text style={styles.emptyMessage}>Loading games...</Text>
+      ) : error ? (
+        <Text style={styles.emptyMessage}>{error}</Text>
+      ) : (
+        <FlatList
+          data={filteredGames}
+          keyExtractor={(item) => item.game_id.toString()}
+          renderItem={({ item }) => (
+            <View style={styles.gameRow}>
+              <Text style={styles.gameTitle}>{item.title}</Text>
+              <Text style={styles.gameDetails}>
+                {item.platform.platform_name} · {item.release_year} · {item.genre.genre_name}
+              </Text>
+            </View>
+          )}
+          ListEmptyComponent={
+            <Text style={styles.emptyMessage}>
+              No games found.
             </Text>
-          </View>
-        )}
-        ListEmptyComponent={
-          <Text style={styles.emptyMessage}>
-            No games found.
-          </Text>
-        }
-      />
+          }
+        />
+      )}
     </View>
   );
 }
