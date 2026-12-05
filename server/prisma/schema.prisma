@@ -1,0 +1,53 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Genres {
+  genre_id   Int     @id @default(autoincrement())
+  genre_name String  @unique
+  games      Games[]
+
+  @@map("Genres")
+}
+
+model Platforms {
+  platform_id   Int     @id @default(autoincrement())
+  platform_name String  @unique
+  games         Games[]
+
+  @@map("Platforms")
+}
+
+model Games {
+  game_id       Int          @id @default(autoincrement())
+  title         String
+  genre_id      Int
+  platform_id   Int
+  release_year  Int
+  online_rating Float?
+
+  genre         Genres       @relation(fields: [genre_id], references: [genre_id])
+  platform      Platforms    @relation(fields: [platform_id], references: [platform_id])
+  users_game    UsersGames?
+
+  @@map("Games")
+}
+
+model UsersGames {
+  user_game_id Int     @id @default(autoincrement())
+  game_id      Int     @unique
+  status       String
+  hours_played Float   @default(0)
+  user_rating  Float?
+  notes        String?
+
+  game         Games   @relation(fields: [game_id], references: [game_id])
+
+  @@map("UsersGames")
+}
