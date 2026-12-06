@@ -1,64 +1,95 @@
-
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
-const categories = [
-  'All',
-  'Owned',
-  'Playing',
-  'Completed',
-  'Want to Play',
-];
+const API_URL = "http://192.168.0.41:3000";
+
+type LibraryEntry = {
+  user_game_id: number;
+  status: string;
+  hours_played: number;
+  user_rating: number | null;
+  game: {
+    game_id: number;
+    title: string;
+    release_year: number;
+    genre: {
+      genre_name: string;
+    };
+    platform: {
+      platform_name: string;
+    };
+  };
+};
 
 export default function LibraryScreen() {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [library, setLibrary] = useState<LibraryEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function fetchLibrary() {
+      try {
+        const response = await fetch(`${API_URL}/library`);
+
+        if (!response.ok) {
+          throw new Error('Failed to retrieve library.');
+        }
+
+        const data: LibraryEntry[] = await response.json();
+        setLibrary(data);
+      } catch (err) {
+        setError('Could not load your library.');
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchLibrary();
+  }, []);
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>My Library</Text>
       <Text style={styles.subtitle}>
-        Your personal game collection.
+        Your saved games and progress.
       </Text>
 
-      <View style={styles.categoryContainer}>
-        {categories.map((category) => (
-          <Pressable
-            key={category}
-            style={[
-              styles.categoryButton,
-              selectedCategory === category &&
-                styles.selectedCategory,
-            ]}
-            onPress={() => setSelectedCategory(category)}
-          >
-            <Text
-              style={[
-                styles.categoryText,
-                selectedCategory === category &&
-                  styles.selectedCategoryText,
-              ]}
-            >
-              {category}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      {loading ? (
+        <Text style={styles.message}>Loading library...</Text>
+      ) : error ? (
+        <Text style={styles.message}>{error}</Text>
+      ) : (
+        <FlatList
+          data={library}
+          keyExtractor={(item) => item.user_game_id.toString()}
+          renderItem={({ item }) => (
+            <View style={styles.gameRow}>
+              <Text style={styles.gameTitle}>
+                {item.game.title}
+              </Text>
 
-      <View style={styles.libraryContent}>
-        <Text style={styles.emptyTitle}>
-          No games yet
-        </Text>
-        <Text style={styles.emptyMessage}>
-          Games in your {selectedCategory === 'All'
-            ? 'library'
-            : selectedCategory.toLowerCase() + ' collection'} will appear here.
-        </Text>
-      </View>
+              <Text style={styles.gameDetails}>
+                {item.game.platform.platform_name} · {item.game.release_year}
+              </Text>
+
+              <Text style={styles.gameStatus}>
+                {item.status}
+              </Text>
+            </View>
+          )}
+          ListEmptyComponent={
+            <Text style={styles.message}>
+              Your library is empty. Add some games from Discover!
+            </Text>
+          }
+        />
+      )}
     </View>
   );
 }
@@ -79,44 +110,31 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#AAAAAA',
     marginTop: 8,
-    marginBottom: 28,
+    marginBottom: 24,
   },
-  categoryContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
+  gameRow: {
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#333333',
   },
-  categoryButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    backgroundColor: '#252525',
-    borderRadius: 20,
-  },
-  selectedCategory: {
-    backgroundColor: '#5267D8',
-  },
-  categoryText: {
-    color: '#CCCCCC',
-    fontSize: 14,
-  },
-  selectedCategoryText: {
+  gameTitle: {
+    fontSize: 17,
+    fontWeight: '600',
     color: '#FFFFFF',
-    fontWeight: 'bold',
   },
-  libraryContent: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+  gameDetails: {
+    fontSize: 13,
+    color: '#AAAAAA',
+    marginTop: 6,
   },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 8,
+  gameStatus: {
+    fontSize: 13,
+    color: '#8295FF',
+    marginTop: 6,
   },
-  emptyMessage: {
-    fontSize: 14,
+  message: {
     color: '#AAAAAA',
     textAlign: 'center',
+    marginTop: 24,
   },
 });
