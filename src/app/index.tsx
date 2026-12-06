@@ -1,4 +1,5 @@
 
+import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
@@ -9,6 +10,8 @@ import {
   View
 } from 'react-native';
 
+import { gameImages } from '../constants/gameImages';
+
 const API_URL = 'http://192.168.0.41:3000';
 
 type LibraryEntry = {
@@ -18,6 +21,7 @@ type LibraryEntry = {
     game_id: number;
     title: string;
     release_year: number;
+    image_filename: string | null;
     platform: {
       platform_name: string;
     };
@@ -100,12 +104,24 @@ export default function HomeScreen() {
         <View>
           {recentlyAdded.map((item) => (
             <View key={item.user_game_id} style={styles.gameRow}>
-              <Text style={styles.gameTitle}>
-                {item.game.title}
-              </Text>
-              <Text style={styles.gameDetails}>
-                {item.game.platform.platform_name} · {item.status}
-              </Text>
+              <Image
+                source={
+                  item.game.image_filename
+                    ? gameImages[item.game.image_filename]
+                    : undefined
+                }
+                style={styles.gameImage}
+                contentFit="cover"
+              />
+
+              <View style={styles.gameInfo}>
+                <Text style={styles.gameTitle}>
+                  {item.game.title}
+                </Text>
+                <Text style={styles.gameDetails}>
+                  {item.game.platform.platform_name} · {item.game.release_year} · {item.status}
+                </Text>
+              </View>
             </View>
           ))}
         </View>
@@ -187,9 +203,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   gameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#4A3428',
+  },
+  gameImage: {
+    width: 40,
+    height: 54,
+    borderRadius: 4,
+  },
+  gameInfo: {
+    flex: 1,
   },
   gameTitle: {
     fontSize: 16,

@@ -7,6 +7,7 @@ import {
   FlatList,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -46,6 +47,12 @@ export default function ExploreScreen() {
   const [selectedStatus, setSelectedStatus] = useState('Want to Play');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [selectedGenre, setSelectedGenre] = useState('All');
+  const [selectedPlatform, setSelectedPlatform] = useState('All');
+  const [selectedYear, setSelectedYear] = useState('All');
+  const [openFilter, setOpenFilter] = useState<
+    'genre' | 'platform' | 'year' | null
+  >(null);
 
   useEffect(() => {
     async function fetchGames() {
@@ -122,9 +129,39 @@ export default function ExploreScreen() {
     setSelectedStatus('Want to Play');
   }
 
+const genres = ['All', ...new Set(games.map(
+  (game) => game.genre.genre_name
+))].sort((a, b) =>
+  a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
+);
+
+const platforms = ['All', ...new Set(games.map(
+  (game) => game.platform.platform_name
+))].sort((a, b) =>
+  a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
+);
+
+const years = ['All', ...new Set(games.map(
+  (game) => String(game.release_year)
+))].sort((a, b) =>
+  a === 'All' ? -1 : b === 'All' ? 1 : Number(b) - Number(a)
+);
+
 const filteredGames = games
   .filter((game) =>
     game.title.toLowerCase().includes(search.toLowerCase())
+  )
+  .filter((game) =>
+    selectedGenre === 'All' ||
+    game.genre.genre_name === selectedGenre
+  )
+  .filter((game) =>
+    selectedPlatform === 'All' ||
+    game.platform.platform_name === selectedPlatform
+  )
+  .filter((game) =>
+    selectedYear === 'All' ||
+    String(game.release_year) === selectedYear
   )
   .sort((a, b) => a.title.localeCompare(b.title));
 
@@ -142,6 +179,99 @@ const filteredGames = games
         placeholder="Search games..."
         placeholderTextColor="#C5AB93"
       />
+
+      <View style={styles.filterSection}>
+        <View style={styles.filterHeader}>
+          <Text style={styles.filterLabel}>FILTER BY</Text>
+
+          <Pressable
+            onPress={() => {
+              setSelectedGenre('All');
+              setSelectedPlatform('All');
+              setSelectedYear('All');
+              setOpenFilter(null);
+            }}
+          >
+            <Text style={styles.clearFilters}>Clear all</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.filterButtons}>
+          {([
+            { key: 'genre', label: 'Genre', value: selectedGenre },
+            { key: 'platform', label: 'Platform', value: selectedPlatform },
+            { key: 'year', label: 'Year', value: selectedYear },
+          ] as const).map((filter) => (
+            <Pressable
+              key={filter.key}
+              style={[
+                styles.filterButton,
+                openFilter === filter.key && styles.activeFilterButton,
+              ]}
+              onPress={() =>
+                setOpenFilter(
+                  openFilter === filter.key ? null : filter.key
+                )
+              }
+            >
+              <Text style={styles.filterButtonText}>
+                {filter.label}: {filter.value === 'All' ? 'All' : filter.value}
+              </Text>
+              <Text style={styles.filterArrow}>
+                {openFilter === filter.key ? '▲' : '▼'}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
+    {openFilter !== null && (
+      <ScrollView
+        style={styles.filterOptions}
+        nestedScrollEnabled={true}
+        showsVerticalScrollIndicator={true}
+        keyboardShouldPersistTaps="handled"
+      >
+        {(openFilter === 'genre'
+          ? genres
+          : openFilter === 'platform'
+            ? platforms
+            : years
+        ).map((option) => {
+          const selected =
+            openFilter === 'genre'
+              ? selectedGenre
+              : openFilter === 'platform'
+                ? selectedPlatform
+                : selectedYear;
+
+          return (
+            <Pressable
+              key={option}
+              style={[
+                styles.filterOption,
+                selected === option && styles.selectedFilterOption,
+              ]}
+              onPress={() => {
+                if (openFilter === 'genre') {
+                  setSelectedGenre(option);
+                } else if (openFilter === 'platform') {
+                  setSelectedPlatform(option);
+                } else {
+                  setSelectedYear(option);
+                }
+
+                setOpenFilter(null);
+              }}
+            >
+              <Text style={styles.filterOptionText}>
+                {option}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+        )}
+      </View>
 
       {message !== '' && (
         <Text style={styles.message}>{message}</Text>
@@ -270,11 +400,73 @@ const filteredGames = games
 }
 
 const styles = StyleSheet.create({
+    filterSection: {
+    marginBottom: 16,
+  },
+  filterHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  filterLabel: {
+    color: '#C5AB93',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  clearFilters: {
+    color: '#9CCB75',
+    fontSize: 13,
+  },
+  filterButtons: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  filterButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#3A261D',
+    padding: 9,
+    borderRadius: 6,
+  },
+  activeFilterButton: {
+    backgroundColor: '#426C4F',
+  },
+  filterButtonText: {
+    color: '#F1E4D6',
+    fontSize: 12,
+    flexShrink: 1,
+  },
+  filterArrow: {
+    color: '#F1E4D6',
+    fontSize: 9,
+    marginLeft: 3,
+  },
+  filterOptions: {
+    backgroundColor: '#3A261D',
+    borderRadius: 6,
+    marginTop: 6,
+    maxHeight: 180,
+  },
+  filterOption: {
+    padding: 11,
+    borderBottomWidth: 1,
+    borderBottomColor: '#4A3428',
+  },
+  selectedFilterOption: {
+    backgroundColor: '#426C4F',
+  },
+  filterOptionText: {
+    color: '#F1E4D6',
+    fontSize: 14,
+  },
     gameImage: {
     width: 65,
     height: 85,
     borderRadius: 5,
-    backgroundColor: '#4A3428',
+      backgroundColor: '#3A261D',
     marginRight: 14,
   },
   gameRating: {
@@ -300,7 +492,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   searchInput: {
-    backgroundColor: '#4A3428',
+    backgroundColor: '#3A261D',
     color: '#F1E4D6',
     padding: 12,
     borderRadius: 6,

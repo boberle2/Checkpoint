@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 
 export default function AppTabs() {
   return (
@@ -11,7 +12,7 @@ export default function AppTabs() {
           backgroundColor: '#1B100C',
           borderTopColor: '#4A3428',
           height: 90,
-          paddingTop: 8,
+          paddingTop: 10,
           paddingBottom: 8,
         },
         tabBarLabelStyle: {
@@ -27,6 +28,13 @@ export default function AppTabs() {
         name="index"
         options={{
           title: 'Home',
+          tabBarIcon: ({ color, size }) => (
+            <SymbolView
+              name={{ ios: 'house.fill', android: 'home', web: 'home' }}
+              tintColor={color}
+              size={size}
+            />
+          ),
         }}
       />
 
@@ -34,6 +42,17 @@ export default function AppTabs() {
         name="library"
         options={{
           title: 'My Library',
+          tabBarIcon: ({ color, size }) => (
+            <SymbolView
+              name={{
+                ios: 'books.vertical.fill',
+                android: 'local_library',
+                web: 'local_library',
+              }}
+              tintColor={color}
+              size={size}
+            />
+          ),
         }}
       />
 
@@ -41,6 +60,13 @@ export default function AppTabs() {
         name="explore"
         options={{
           title: 'Discover',
+          tabBarIcon: ({ color, size }) => (
+            <SymbolView
+              name={{ ios: 'safari.fill', android: 'explore', web: 'explore' }}
+              tintColor={color}
+              size={size}
+            />
+          ),
         }}
       />
     </Tabs>

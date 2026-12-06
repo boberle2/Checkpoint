@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
@@ -14,6 +15,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { gameImages } from '../constants/gameImages';
 
 const API_URL = 'http://192.168.0.41:3000';
 
@@ -34,6 +36,7 @@ type LibraryEntry = {
     game_id: number;
     title: string;
     release_year: number;
+    image_filename: string | null;
     genre: {
       genre_name: string;
     };
@@ -44,11 +47,22 @@ type LibraryEntry = {
 };
 
 export default function LibraryScreen() {
+  const [search, setSearch] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState('All');
+  const [selectedGenre, setSelectedGenre] = useState('All');
+  const [selectedPlatform, setSelectedPlatform] = useState('All');
+  const [selectedSort, setSelectedSort] = useState('Title (A-Z)');
+
+  const [openFilter, setOpenFilter] = useState<
+    'status' | 'genre' | 'platform' | 'sort' | null
+  >(null);
   const [library, setLibrary] = useState<LibraryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [selectedEntry, setSelectedEntry] = useState<LibraryEntry | null>(null);
+  const [selectedEntry, setSelectedEntry] = useState<LibraryEntry | null>(
+    null
+  );
   const [status, setStatus] = useState('Want to Play');
   const [hoursPlayed, setHoursPlayed] = useState('0');
   const [userRating, setUserRating] = useState('');
@@ -80,8 +94,59 @@ export default function LibraryScreen() {
       }
 
       fetchLibrary();
-    }, [])
-  );
+        }, [])
+      );
+
+      const genres = ['All', ...new Set(
+      library.map((entry) => entry.game.genre.genre_name)
+    )].sort((a, b) =>
+      a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
+    );
+
+    const platforms = ['All', ...new Set(
+      library.map((entry) => entry.game.platform.platform_name)
+    )].sort((a, b) =>
+      a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
+    );
+
+    const sortOptions = [
+      'Title (A-Z)',
+      'Release Year (Newest)',
+      'Personal Rating (Highest)',
+      'Hours Played (Most)',
+    ];
+
+    const filteredLibrary = [...library]
+      .filter((entry) =>
+        entry.game.title.toLowerCase().includes(search.toLowerCase())
+      )
+      .filter((entry) =>
+        selectedStatus === 'All' || entry.status === selectedStatus
+      )
+      .filter((entry) =>
+        selectedGenre === 'All' ||
+        entry.game.genre.genre_name === selectedGenre
+      )
+      .filter((entry) =>
+        selectedPlatform === 'All' ||
+        entry.game.platform.platform_name === selectedPlatform
+      )
+      .sort((a, b) => {
+        switch (selectedSort) {
+          case 'Release Year (Newest)':
+            return b.game.release_year - a.game.release_year;
+
+          case 'Personal Rating (Highest)':
+            return (b.user_rating ?? -1) - (a.user_rating ?? -1);
+
+          case 'Hours Played (Most)':
+            return b.hours_played - a.hours_played;
+
+          case 'Title (A-Z)':
+          default:
+            return a.game.title.localeCompare(b.game.title);
+        }
+      });
 
   function openEditor(entry: LibraryEntry) {
     setSelectedEntry(entry);
@@ -175,41 +240,41 @@ export default function LibraryScreen() {
   }
 
   async function removeGame() {
-  if (!selectedEntry) return;
+    if (!selectedEntry) return;
 
-  Keyboard.dismiss();
-  setSaving(true);
-  setEditError('');
+    Keyboard.dismiss();
+    setSaving(true);
+    setEditError('');
 
-  try {
-    const response = await fetch(
-      `${API_URL}/library/${selectedEntry.user_game_id}`,
-      {
-        method: 'DELETE',
+    try {
+      const response = await fetch(
+        `${API_URL}/library/${selectedEntry.user_game_id}`,
+        {
+          method: 'DELETE',
+        }
+      );
+
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.message || 'Could not remove game.');
       }
-    );
 
-    if (!response.ok) {
-      const result = await response.json();
-      throw new Error(result.message || 'Could not remove game.');
+      setLibrary((currentLibrary) =>
+        currentLibrary.filter(
+          (entry) => entry.user_game_id !== selectedEntry.user_game_id
+        )
+      );
+
+      setSelectedEntry(null);
+    } catch (err) {
+      setEditError(
+        err instanceof Error ? err.message : 'Could not remove game.'
+      );
+      console.error(err);
+    } finally {
+      setSaving(false);
     }
-
-    setLibrary((currentLibrary) =>
-      currentLibrary.filter(
-        (entry) => entry.user_game_id !== selectedEntry.user_game_id
-      )
-    );
-
-    setSelectedEntry(null);
-  } catch (err) {
-    setEditError(
-      err instanceof Error ? err.message : 'Could not remove game.'
-    );
-    console.error(err);
-  } finally {
-    setSaving(false);
   }
-}
 
   return (
     <View style={styles.container}>
@@ -218,34 +283,184 @@ export default function LibraryScreen() {
         Your saved games and progress.
       </Text>
 
-      {loading ? (
-        <Text style={styles.message}>Loading library...</Text>
-      ) : error ? (
-        <Text style={styles.message}>{error}</Text>
-      ) : (
-        <FlatList
-          data={library}
-          keyExtractor={(item) => item.user_game_id.toString()}
-          renderItem={({ item }) => (
-            <Pressable
-              style={styles.gameRow}
-              onPress={() => openEditor(item)}
-            >
-              <Text style={styles.gameTitle}>{item.game.title}</Text>
-              <Text style={styles.gameDetails}>
-                {item.game.platform.platform_name} · {item.game.release_year}
-              </Text>
-              <Text style={styles.gameStatus}>{item.status}</Text>
-              <Text style={styles.editHint}>Tap to edit</Text>
-            </Pressable>
-          )}
-          ListEmptyComponent={
-            <Text style={styles.message}>
-              Your library is empty. Add some games from Discover!
+{loading ? (
+  <Text style={styles.message}>Loading library...</Text>
+) : error ? (
+  <Text style={styles.message}>{error}</Text>
+) : (
+  <>
+    <TextInput
+      style={styles.searchInput}
+      value={search}
+      onChangeText={setSearch}
+      placeholder="Search games..."
+      placeholderTextColor="#C5AB93"
+    />
+
+    <View style={styles.filterSection}>
+      <View style={styles.filterHeader}>
+        <Text style={styles.filterLabel}>FILTER BY</Text>
+
+        <Pressable
+          onPress={() => {
+            setSelectedStatus('All');
+            setSelectedGenre('All');
+            setSelectedPlatform('All');
+            setSelectedSort('Title (A-Z)');
+            setOpenFilter(null);
+          }}
+        >
+          <Text style={styles.clearFilters}>Clear all</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.filterButtons}>
+        {([
+          { key: 'status', label: 'Status', value: selectedStatus },
+          { key: 'genre', label: 'Genre', value: selectedGenre },
+          { key: 'platform', label: 'Platform', value: selectedPlatform },
+          { key: 'sort', label: 'Sort', value: selectedSort },
+        ] as const).map((filter) => (
+          <Pressable
+            key={filter.key}
+            style={[
+              styles.filterButton,
+              openFilter === filter.key && styles.activeFilterButton,
+            ]}
+            onPress={() =>
+              setOpenFilter(
+                openFilter === filter.key ? null : filter.key
+              )
+            }
+          >
+            <Text style={styles.filterButtonText} numberOfLines={1}>
+              {filter.label}: {filter.value}
             </Text>
-          }
-        />
+
+            <Text style={styles.filterArrow}>
+              {openFilter === filter.key ? '▲' : '▼'}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {openFilter !== null && (
+        <ScrollView
+          style={styles.filterOptions}
+          nestedScrollEnabled={true}
+          showsVerticalScrollIndicator={true}
+          keyboardShouldPersistTaps="handled"
+        >
+          {(openFilter === 'status'
+            ? ['All', ...statuses]
+            : openFilter === 'genre'
+              ? genres
+              : openFilter === 'platform'
+                ? platforms
+                : sortOptions
+          ).map((option) => {
+            const selected =
+              openFilter === 'status'
+                ? selectedStatus
+                : openFilter === 'genre'
+                  ? selectedGenre
+                  : openFilter === 'platform'
+                    ? selectedPlatform
+                    : selectedSort;
+
+            return (
+              <Pressable
+                key={option}
+                style={[
+                  styles.filterOption,
+                  selected === option && styles.selectedFilterOption,
+                ]}
+                onPress={() => {
+                  if (openFilter === 'status') {
+                    setSelectedStatus(option);
+                  } else if (openFilter === 'genre') {
+                    setSelectedGenre(option);
+                  } else if (openFilter === 'platform') {
+                    setSelectedPlatform(option);
+                  } else {
+                    setSelectedSort(option);
+                  }
+
+                  setOpenFilter(null);
+                }}
+              >
+                <Text style={styles.filterOptionText}>
+                  {option}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       )}
+    </View>
+
+    <FlatList
+      data={filteredLibrary}
+      keyExtractor={(item) => item.user_game_id.toString()}
+      renderItem={({ item }) => {
+        const ratingText =
+          item.user_rating !== null && item.user_rating !== 0
+            ? `${item.user_rating}/10`
+            : '';
+
+        const playtimeText =
+          item.hours_played === 0
+            ? 'No recorded playtime'
+            : `${item.hours_played} hrs played`;
+
+        return (
+          <Pressable
+            style={styles.gameRow}
+            onPress={() => openEditor(item)}
+          >
+            <Image
+              source={
+                item.game.image_filename
+                  ? gameImages[item.game.image_filename]
+                  : undefined
+              }
+              style={styles.gameImage}
+              contentFit="cover"
+            />
+
+            <View style={styles.gameInfo}>
+              <Text style={styles.gameTitle}>
+                {item.game.title}
+              </Text>
+
+              <Text style={styles.gameMeta}>
+                {ratingText ? `${ratingText} · ` : ''}
+                {playtimeText}
+              </Text>
+
+              <Text style={styles.gameDetails}>
+                {item.game.platform.platform_name} ·{' '}
+                {item.game.release_year} ·{' '}
+                {item.game.genre.genre_name}
+              </Text>
+            </View>
+
+            <Text style={styles.gameStatus}>
+              {item.status}
+            </Text>
+          </Pressable>
+        );
+      }}
+      ListEmptyComponent={
+        <Text style={styles.message}>
+          {library.length === 0
+            ? 'Your library is empty. Add some games from Discover!'
+            : 'No games match your selected filters.'}
+        </Text>
+      }
+    />
+  </>
+)}
 
       <Modal
         visible={selectedEntry !== null}
@@ -376,6 +591,69 @@ export default function LibraryScreen() {
 }
 
 const styles = StyleSheet.create({
+    filterSection: {
+    marginBottom: 16,
+  },
+  filterHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  filterLabel: {
+    color: '#C5AB93',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  clearFilters: {
+    color: '#9CCB75',
+    fontSize: 13,
+  },
+  filterButtons: {
+    flexDirection: 'row',
+    gap: 5,
+  },
+  filterButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#3A261D',
+    padding: 8,
+    borderRadius: 6,
+  },
+  activeFilterButton: {
+    backgroundColor: '#426C4F',
+  },
+  filterButtonText: {
+    color: '#F1E4D6',
+    fontSize: 11,
+    flexShrink: 1,
+  },
+  filterArrow: {
+    color: '#F1E4D6',
+    fontSize: 9,
+    marginLeft: 2,
+  },
+  filterOptions: {
+    backgroundColor: '#3A261D',
+    borderRadius: 6,
+    marginTop: 6,
+    maxHeight: 180,
+    flexGrow: 0,
+  },
+  filterOption: {
+    padding: 11,
+    borderBottomWidth: 1,
+    borderBottomColor: '#4A3428',
+  },
+  selectedFilterOption: {
+    backgroundColor: '#426C4F',
+  },
+  filterOptionText: {
+    color: '#F1E4D6',
+    fontSize: 14,
+  },
   container: {
     flex: 1,
     backgroundColor: '#24150F',
@@ -393,30 +671,52 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 24,
   },
+  searchInput: {
+    backgroundColor: '#3A261D',
+    color: '#F1E4D6',
+    padding: 12,
+    borderRadius: 6,
+    fontSize: 15,
+    marginBottom: 16,
+  },
   gameRow: {
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#4A3428',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#3A261D',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+  },
+  gameImage: {
+    width: 52,
+    height: 68,
+    borderRadius: 6,
+  },
+  gameInfo: {
+    flex: 1,
+    gap: 4,
   },
   gameTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '600',
     color: '#F1E4D6',
   },
-  gameDetails: {
-    fontSize: 13,
-    color: '#C5AB93',
-    marginTop: 6,
-  },
-  gameStatus: {
+  gameMeta: {
     fontSize: 13,
     color: '#9CCB75',
-    marginTop: 6,
   },
-  editHint: {
+  gameDetails: {
     fontSize: 12,
     color: '#C5AB93',
-    marginTop: 6,
+  },
+  gameStatus: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#9CCB75',
+    textAlign: 'right',
+    flexShrink: 0,
+    maxWidth: 95,
   },
   message: {
     color: '#C5AB93',
@@ -504,12 +804,13 @@ const styles = StyleSheet.create({
     color: '#C5AB93',
   },
   removeButton: {
+    backgroundColor: '#4A3428',
     padding: 14,
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 8,
     borderWidth: 1,
-    borderColor: '#4A3428',
+    borderColor: '#C5AB93',
   },
   removeButtonText: {
     color: '#C5AB93',
