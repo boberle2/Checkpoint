@@ -295,7 +295,7 @@ export default function LibraryScreen() {
                 onChangeText={setHoursPlayed}
                 keyboardType="decimal-pad"
                 placeholder="0"
-                placeholderTextColor="#888888"
+                placeholderTextColor="#C5AB93"
               />
 
               <Text style={styles.label}>
@@ -307,7 +307,7 @@ export default function LibraryScreen() {
                 onChangeText={setUserRating}
                 keyboardType="decimal-pad"
                 placeholder="Not rated"
-                placeholderTextColor="#888888"
+                placeholderTextColor="#C5AB93"
               />
 
               <Text style={styles.label}>Notes</Text>
@@ -316,7 +316,7 @@ export default function LibraryScreen() {
                 value={notes}
                 onChangeText={setNotes}
                 placeholder="Add notes about this game..."
-                placeholderTextColor="#888888"
+                placeholderTextColor="#C5AB93"
                 multiline
               />
 
@@ -378,62 +378,62 @@ export default function LibraryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
+    backgroundColor: '#24150F',
     padding: 24,
     paddingTop: 70,
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: '#F1E4D6',
   },
   subtitle: {
     fontSize: 16,
-    color: '#AAAAAA',
+    color: '#C5AB93',
     marginTop: 8,
     marginBottom: 24,
   },
   gameRow: {
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#333333',
+    borderBottomColor: '#4A3428',
   },
   gameTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: '#F1E4D6',
   },
   gameDetails: {
     fontSize: 13,
-    color: '#AAAAAA',
+    color: '#C5AB93',
     marginTop: 6,
   },
   gameStatus: {
     fontSize: 13,
-    color: '#8295FF',
+    color: '#9CCB75',
     marginTop: 6,
   },
   editHint: {
     fontSize: 12,
-    color: '#888888',
+    color: '#C5AB93',
     marginTop: 6,
   },
   message: {
-    color: '#AAAAAA',
+    color: '#C5AB93',
     textAlign: 'center',
     marginTop: 24,
   },
   modalBackground: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: 'rgba(36, 21, 15, 0.7)',
     justifyContent: 'center',
     padding: 20,
   },
   modalOutside: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   modalContent: {
-    backgroundColor: '#252525',
+    backgroundColor: '#3A261D',
     padding: 20,
     borderRadius: 10,
     maxHeight: '90%',
@@ -441,16 +441,16 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: '#F1E4D6',
   },
   selectedGameTitle: {
-    color: '#AAAAAA',
+    color: '#C5AB93',
     fontSize: 16,
     marginTop: 6,
     marginBottom: 18,
   },
   label: {
-    color: '#FFFFFF',
+    color: '#F1E4D6',
     fontSize: 14,
     marginTop: 12,
     marginBottom: 8,
@@ -461,18 +461,18 @@ const styles = StyleSheet.create({
   statusOption: {
     padding: 10,
     borderRadius: 6,
-    backgroundColor: '#333333',
+    backgroundColor: '#4A3428',
   },
   selectedStatusOption: {
-    backgroundColor: '#5267D8',
+    backgroundColor: '#426C4F',
   },
   statusOptionText: {
-    color: '#FFFFFF',
+    color: '#F1E4D6',
     fontSize: 14,
   },
   input: {
-    backgroundColor: '#333333',
-    color: '#FFFFFF',
+    backgroundColor: '#4A3428',
+    color: '#F1E4D6',
     padding: 12,
     borderRadius: 6,
     fontSize: 15,
@@ -482,18 +482,18 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   errorMessage: {
-    color: '#FF9999',
+    color: '#C5AB93',
     marginTop: 12,
   },
   saveButton: {
-    backgroundColor: '#5267D8',
+    backgroundColor: '#9CCB75',
     padding: 14,
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 8,
   },
   saveButtonText: {
-    color: '#FFFFFF',
+    color: '#24150F',
     fontWeight: 'bold',
   },
   cancelButton: {
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cancelButtonText: {
-    color: '#AAAAAA',
+    color: '#C5AB93',
   },
   removeButton: {
     padding: 14,
@@ -509,10 +509,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 8,
     borderWidth: 1,
-    borderColor: '#AA5555',
+    borderColor: '#4A3428',
   },
   removeButtonText: {
-    color: '#FF9999',
+    color: '#C5AB93',
     fontWeight: '600',
   },
 });

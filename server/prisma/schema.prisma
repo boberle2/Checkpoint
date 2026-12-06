@@ -31,6 +31,7 @@ model Games {
   platform_id   Int
   release_year  Int
   online_rating Float?
+  image_filename String?
 
   genre         Genres       @relation(fields: [genre_id], references: [genre_id])
   platform      Platforms    @relation(fields: [platform_id], references: [platform_id])

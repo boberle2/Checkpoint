@@ -131,7 +131,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
+    backgroundColor: '#24150F',
   },
   content: {
     padding: 24,
@@ -141,34 +141,34 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: '#F1E4D6',
   },
   subtitle: {
     fontSize: 16,
-    color: '#AAAAAA',
+    color: '#C5AB93',
     marginTop: 8,
     marginBottom: 28,
   },
   summary: {
-    backgroundColor: '#252525',
+    backgroundColor: '#3A261D',
     padding: 20,
     borderRadius: 8,
     marginBottom: 28,
   },
   summaryLabel: {
     fontSize: 12,
-    color: '#AAAAAA',
+    color: '#C5AB93',
     fontWeight: '600',
   },
   summaryCount: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: '#F1E4D6',
     marginTop: 6,
   },
   summaryDescription: {
     fontSize: 14,
-    color: '#AAAAAA',
+    color: '#C5AB93',
     marginTop: 2,
   },
   sectionHeader: {
@@ -180,41 +180,41 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: '#F1E4D6',
   },
   viewAll: {
-    color: '#8295FF',
+    color: '#9CCB75',
     fontSize: 14,
   },
   gameRow: {
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#333333',
+    borderBottomColor: '#4A3428',
   },
   gameTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: '#F1E4D6',
   },
   gameDetails: {
     fontSize: 13,
-    color: '#AAAAAA',
+    color: '#C5AB93',
     marginTop: 6,
   },
   emptyMessage: {
-    color: '#AAAAAA',
+    color: '#C5AB93',
     fontSize: 14,
     marginTop: 4,
   },
   primaryButton: {
-    backgroundColor: '#5267D8',
+    backgroundColor: '#9CCB75',
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 20,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: '#24150F',
     fontWeight: 'bold',
     fontSize: 16,
   },
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   secondaryButtonText: {
-    color: '#AAAAAA',
+    color: '#C5AB93',
     fontWeight: '600',
     fontSize: 16,
   },
