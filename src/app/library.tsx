@@ -279,13 +279,8 @@ export default function LibraryScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>My Library</Text>
-      <Text style={styles.subtitle}>
-        Your saved games and progress.
-      </Text>
 
-{loading ? (
-  <Text style={styles.message}>Loading library...</Text>
-) : error ? (
+{error ? (
   <Text style={styles.message}>{error}</Text>
 ) : (
   <>
@@ -400,7 +395,7 @@ export default function LibraryScreen() {
     </View>
 
     <FlatList
-      data={filteredLibrary}
+      data={loading ? [] : filteredLibrary}
       keyExtractor={(item) => item.user_game_id.toString()}
       renderItem={({ item }) => {
         const ratingText =
@@ -453,9 +448,11 @@ export default function LibraryScreen() {
       }}
       ListEmptyComponent={
         <Text style={styles.message}>
-          {library.length === 0
-            ? 'Your library is empty. Add some games from Discover!'
-            : 'No games match your selected filters.'}
+          {loading
+            ? 'Loading library...'
+            : library.length === 0
+              ? 'Your library is empty. Add some games from Discover!'
+              : 'No games match your selected filters.'}
         </Text>
       }
     />
@@ -664,6 +661,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: 'bold',
     color: '#F1E4D6',
+    marginBottom: 18,
   },
   subtitle: {
     fontSize: 16,

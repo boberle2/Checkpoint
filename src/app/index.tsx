@@ -1,4 +1,6 @@
-
+import { PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p';
+import { FontAwesome5 } from '@expo/vector-icons';
+import { useFonts } from 'expo-font';
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -32,6 +34,9 @@ export default function HomeScreen() {
   const [library, setLibrary] = useState<LibraryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [fontsLoaded] = useFonts({
+    PressStart2P_400Regular,
+  });
 
   useFocusEffect(
     useCallback(() => {
@@ -62,6 +67,10 @@ export default function HomeScreen() {
     .sort((a, b) => b.user_game_id - a.user_game_id)
     .slice(0, 3);
 
+  if (!fontsLoaded) {
+    return null;
+  }
+
   return (
     <ScrollView
       style={styles.container}
@@ -70,10 +79,11 @@ export default function HomeScreen() {
     >
       <Text style={styles.title}>Checkpoint</Text>
       <Text style={styles.subtitle}>
-        Keep track of your gaming journey.
+        Keep track of your gaming journey
       </Text>
 
-      <View style={styles.summary}>
+    <View style={styles.summary}>
+      <View>
         <Text style={styles.summaryLabel}>MY LIBRARY</Text>
         <Text style={styles.summaryCount}>
           {loading ? '...' : library.length}
@@ -84,6 +94,14 @@ export default function HomeScreen() {
             : 'Games in your collection'}
         </Text>
       </View>
+
+      <FontAwesome5
+        name="gamepad"
+        size={60}
+        color="#4A3428"
+        style={styles.gamepadIcon}
+      />
+    </View>
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Recently Added</Text>
@@ -156,13 +174,17 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 32,
-    fontWeight: 'bold',
-    color: '#F1E4D6',
+    fontFamily:'PressStart2P_400Regular',
+    color: '#9CCB75',
+    textAlign: 'center',
+    marginTop: 10,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#C5AB93',
-    marginTop: 8,
+    fontSize: 10,
+    fontFamily:'PressStart2P_400Regular',
+    color: '#4B7A59',
+    textAlign: 'center',
+    marginTop: 16,
     marginBottom: 28,
   },
   summary: {
@@ -170,6 +192,12 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 8,
     marginBottom: 28,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  gamepadIcon: {
+    marginRight: 6,
   },
   summaryLabel: {
     fontSize: 12,

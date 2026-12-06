@@ -168,9 +168,6 @@ const filteredGames = games
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Discover Games</Text>
-      <Text style={styles.subtitle}>
-        Browse and find games to add to your library.
-      </Text>
 
       <TextInput
         style={styles.searchInput}
@@ -484,6 +481,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: 'bold',
     color: '#F1E4D6',
+    marginBottom: 18,
   },
   subtitle: {
     fontSize: 16,
