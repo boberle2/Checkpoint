@@ -102,11 +102,94 @@ app.post("/library", async (req, res) => {
 
     res.status(201).json(libraryEntry);
   } catch (error) {
-    console.error("Error adding game to library:", error);
+  console.error("Error adding game to library:", error);
+
+  if (
+    error instanceof Error &&
+    error.message.includes("Unique constraint failed")
+  ) {
+    res.status(409).json({
+      message: "This game is already in your library.",
+    });
+    return;
+  }
+
+  res.status(500).json({
+    message: "Could not add game to library.",
+  });
+  }
+});
+
+// Update a game in the user's library
+app.put("/library/:id", async (req, res) => {
+  try {
+    const user_game_id = Number(req.params.id);
+    const { status, hours_played, user_rating, notes } = req.body;
+
+    const validStatuses = [
+      "Want to Play",
+      "Playing",
+      "Owned",
+      "Completed",
+    ];
+
+    // Validate the request
+    if (
+      !Number.isInteger(user_game_id) ||
+      user_game_id <= 0 ||
+      !validStatuses.includes(status) ||
+      (hours_played !== undefined &&
+        (typeof hours_played !== "number" || hours_played < 0)) ||
+      (user_rating !== undefined &&
+        user_rating !== null &&
+        (typeof user_rating !== "number" ||
+          user_rating < 0 ||
+          user_rating > 10)) ||
+      (notes !== undefined && typeof notes !== "string")
+    ) {
+      res.status(400).json({
+        message: "Invalid library entry information.",
+      });
+      return;
+    }
+
+    const updatedEntry = await prisma.usersGames.update({
+      where: { user_game_id },
+      data: {
+        status,
+        hours_played,
+        user_rating,
+        notes,
+      },
+    });
+
+    res.json(updatedEntry);
+  } catch (error) {
+    console.error("Error updating library entry:", error);
 
     res.status(500).json({
-      message: "Could not add game to library. It may already be there.",
+      message: "Could not update library entry.",
     });
+  }
+});
+
+app.delete("/library/:id", async (req, res) => {
+  try {
+    const user_game_id = Number(req.params.id);
+
+    if (!Number.isInteger(user_game_id) || user_game_id <= 0) {
+      res.status(400).json({ message: "Invalid library entry ID." });
+      return;
+    }
+
+    await prisma.usersGames.delete({
+      where: { user_game_id },
+    });
+
+    res.json({ message: "Game removed from library." });
+  } catch (error) {
+    console.error("Error removing game from library:", error);
+    res.status(500).json({ message: "Could not remove game from library." });
   }
 });
 
