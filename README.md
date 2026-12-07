@@ -9,4 +9,4 @@ Checkpoint is a mobile game-tracking application that helps users discover games
 - **Database:** SQLite
 - **ORM:** Prisma
 
-[Checkpoint demo video](demo/checkpoint-demo.mp4)
+[Checkpoint demo video](demo/checkpoint-demo.mov)
